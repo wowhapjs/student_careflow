@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Publicly scoped identity & RBAC role record for an authenticated user (PII is isolated in private subcollection).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["patient", "doctor", "receptionist", "admin"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII & notification consent profile owned strictly by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "emergencyContact": { "type": "string", "maxLength": 140 },
+        "consentNotifications": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "consentNotifications", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup table.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "Clinic": {
+      "title": "Clinic",
+      "description": "Clinic directory record with address, contact, and service hours.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "contact": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "serviceHours": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "name", "address", "contact", "serviceHours", "createdAt", "updatedAt"]
+    },
+    "DoctorProfile": {
+      "title": "DoctorProfile",
+      "description": "Public doctor directory profile linked to a clinic and optional userId.",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "consultationChannel": { "type": "string", "enum": ["In-Person Clinic", "Video Telehealth", "Hybrid"] },
+        "professionalVerificationStatus": { "type": "string", "enum": ["verified", "pending"] },
+        "bio": { "type": "string", "maxLength": 400 },
+        "avatarSprite": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["doctorId", "userId", "fullName", "specialty", "clinicId", "clinicName", "consultationChannel", "professionalVerificationStatus", "createdAt", "updatedAt"]
+    },
+    "AvailabilitySlot": {
+      "title": "AvailabilitySlot",
+      "description": "Doctor time slot that can be available, held, booked, or unavailable without overlap.",
+      "type": "object",
+      "properties": {
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "endTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "slotStatus": { "type": "string", "enum": ["available", "held", "booked", "unavailable"] },
+        "heldByUserId": { "type": "string", "maxLength": 128 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slotId", "doctorId", "doctorUserId", "clinicId", "date", "startTime", "endTime", "slotStatus", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Core scheduling record connecting patient, doctor, clinic, and slot with strict state transitions.",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "specialty": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "clinicId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "endTime": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "consultationChannel": { "type": "string", "enum": ["In-Person Clinic", "Video Telehealth"] },
+        "reasonSummary": { "type": "string", "maxLength": 300 },
+        "status": {
+          "type": "string",
+          "enum": ["Requested", "Confirmed", "Reschedule requested", "Checked-in", "In progress", "Completed", "Cancelled", "Rejected", "No-show"]
+        },
+        "cancellationReason": { "type": "string", "maxLength": 240 },
+        "rescheduleNote": { "type": "string", "maxLength": 240 },
+        "requestedNewSlotId": { "type": "string", "maxLength": 128 },
+        "lateArrivalFlag": { "type": "boolean" },
+        "createdByUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "appointmentId", "patientId", "patientName", "doctorId", "doctorUserId",
+        "doctorName", "specialty", "clinicId", "clinicName", "slotId",
+        "date", "startTime", "endTime", "consultationChannel", "status",
+        "createdByUserId", "createdAt", "updatedAt"
+      ]
+    },
+    "CareInstructions": {
+      "title": "CareInstructions",
+      "description": "Doctor-authored follow-up care instructions released to the patient.",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "instructions": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "followUpRecommended": { "type": "boolean" },
+        "followUpWindow": { "type": "string", "maxLength": 120 },
+        "releasedToPatient": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appointmentId", "doctorUserId", "patientId", "instructions", "followUpRecommended", "releasedToPatient", "updatedAt"]
+    },
+    "PrivateClinicalNotes": {
+      "title": "PrivateClinicalNotes",
+      "description": "Confidential clinical notes accessible exclusively to the assigned doctor.",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicalNotes": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appointmentId", "doctorUserId", "clinicalNotes", "updatedAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "Privacy-safe notification delivery record (never includes sensitive clinical notes).",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["in-app", "sms-preview", "email-preview"] },
+        "messageType": { "type": "string", "enum": ["confirmation", "reminder", "reschedule", "cancellation", "check-in", "follow-up"] },
+        "previewText": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "deliveryStatus": { "type": "string", "enum": ["delivered", "pending", "failed"] },
+        "read": { "type": "boolean" },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "appointmentId", "channel", "messageType", "previewText", "deliveryStatus", "read", "sentAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Accountability audit trail without clinical details.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["patient", "doctor", "receptionist", "admin"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "recordType": { "type": "string", "enum": ["appointment", "slot", "user", "clinic", "doctor", "assistance", "roleRequest"] },
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUserId", "actorRole", "action", "recordType", "recordId", "timestamp"]
+    },
+    "AssistanceRequest": {
+      "title": "AssistanceRequest",
+      "description": "Receptionist call-back, failed-booking help, or non-digital booking assistance request.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "requestType": { "type": "string", "enum": ["no-slot-callback", "booking-help", "late-arrival", "urgent-redirect"] },
+        "preferredContact": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "note": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "in-review", "resolved"] },
+        "handledByUserId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "patientId", "patientName", "requestType", "preferredContact", "note", "status", "createdAt", "updatedAt"]
+    },
+    "RoleRequest": {
+      "title": "RoleRequest",
+      "description": "User-submitted request for staff/doctor role verification reviewed by admin.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "requestedRole": { "type": "string", "enum": ["doctor", "receptionist"] },
+        "specialty": { "type": "string", "maxLength": 80 },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "licenseNote": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "status": { "type": "string", "enum": ["pending", "approved", "declined"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "userId", "fullName", "requestedRole", "licenseNote", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Role & account status directory for signed-in users."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Strictly isolated PII document ('info') readable/writable only by the owning user."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role lookup collection."
+    },
+    "/clinics/{clinicId}": {
+      "schema": { "$ref": "#/entities/Clinic" },
+      "description": "Public hospital/clinic directory."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/DoctorProfile" },
+      "description": "Public doctor directory with specialty, clinic, and verification status."
+    },
+    "/availabilitySlots/{slotId}": {
+      "schema": { "$ref": "#/entities/AvailabilitySlot" },
+      "description": "Doctor time slots with atomic anti-double-booking enforcement."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Core appointment scheduling records with strict finite-state transitions."
+    },
+    "/appointments/{appointmentId}/careInstructions/{docId}": {
+      "schema": { "$ref": "#/entities/CareInstructions" },
+      "description": "Doctor-authored care instructions released to the assigned patient."
+    },
+    "/appointments/{appointmentId}/privateClinical/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateClinicalNotes" },
+      "description": "Confidential clinical notes readable/writable exclusively by the assigned doctor."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationRecord" },
+      "description": "Privacy-safe confirmation, reminder, reschedule, and cancellation notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable operational & security audit logs without clinical content."
+    },
+    "/assistanceRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/AssistanceRequest" },
+      "description": "Call-back, failed-booking help, and late-arrival reception assistance queue."
+    },
+    "/roleRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/RoleRequest" },
+      "description": "Pending doctor/receptionist verification requests reviewed by admins."
+    }
+  }
+}

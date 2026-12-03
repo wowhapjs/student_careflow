@@ -1,0 +1,6 @@
+{
+  "name": "CareFlow MD — Doctor Appointment System",
+  "description": "Multi-actor mobile and web Doctor Appointment System connecting patients, doctors, receptionists, and clinic administrators with real-time scheduling, role-based permissions, and follow-up care.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
